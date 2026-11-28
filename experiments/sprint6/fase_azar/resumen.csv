@@ -1,0 +1,5 @@
+condition,R1,R1,R2,R2,R3,R3,R4,R4,brecha R1,brecha R1,brecha R2,brecha R2,brecha R4,brecha R4,brecha media,brecha media
+,mean,std,mean,std,mean,std,mean,std,mean,std,mean,std,mean,std,mean,std
+grupo,,,,,,,,,,,,,,,,
+fase al azar,0.6531,0.5656,0.9515,0.0009,0.9507,0.0005,0.7568,0.0287,0.2976,0.5655,-0.0008,0.0004,0.1938,0.0292,0.1635,0.1843
+fase fija,0.9694,0.0036,0.959,0.0102,0.9655,0.008,0.8728,0.0061,-0.0039,0.0115,0.0065,0.0023,0.0927,0.0129,0.0318,0.0072

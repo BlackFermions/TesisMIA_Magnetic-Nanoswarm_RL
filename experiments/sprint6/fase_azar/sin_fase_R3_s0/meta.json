@@ -1,0 +1,20 @@
+{
+  "feature_set": "sin_fase",
+  "condition": "R3",
+  "seed": 0,
+  "train_seed": 1000,
+  "fase_inicial": "azar",
+  "train_seconds": 821.9247493743896,
+  "config": {
+    "timesteps": 300000,
+    "learning_rate": 0.0003,
+    "n_envs": 4,
+    "n_steps": 512,
+    "batch_size": 256,
+    "gamma": 0.995,
+    "n_epochs": 10,
+    "ent_coef": 0.0,
+    "gae_lambda": 0.95,
+    "env_variant": "var3"
+  }
+}
