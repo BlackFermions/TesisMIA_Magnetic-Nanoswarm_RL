@@ -1,6 +1,6 @@
 # Matriz de consistencia
 
-Tesis: Generalización de políticas de aprendizaje por refuerzo ante diferentes niveles de fidelidad de simulación
+Tesis: Generalización de políticas de aprendizaje por refuerzo entre niveles de fidelidad de simulación en el direccionamiento de enjambres de micropartículas en una bifurcación vascular 
 
 Alumno: Brayan Bruce Pérez Escobar
 
