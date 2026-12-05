@@ -31,10 +31,9 @@ En qué medida el entrenamiento con un currículo progresivo de fidelidad (R1 �
 | Variable (tipo) | Definición conceptual | Definición operacional | Indicador | Escala |
 |---|---|---|---|---|
 | **Régimen de entrenamiento (VI)** | Forma en que se presentan los niveles de fidelidad a la política durante el entrenamiento. | Un solo nivel (la mejor: mayor Y en las semillas de ajuste) o currículo R1→R2→R3→R4 con regla de avance fijada antes; mismo presupuesto de interacciones. | 0 = un solo nivel; 1 = currículo | Nominal dicotómica |
-| **η medio en R1–R4 (VD general)** | Capacidad de la política para llevar el enjambre a la rama objetivo cuando cambia la física. | Media de η en los cuatro niveles; η = partículas que llegan a la rama objetivo / 200. | Y = ¼ Σⱼ η(π, Rⱼ); mayor es mejor | Razón (0–1) |
-| **η medio en R3–R4 (VD de HE1)** | Desempeño en los niveles de mayor fidelidad. | Media de η en R3 y R4. | Y₁; mayor es mejor | Razón (0–1) |
-| **η medio en R1–R2 (VD de HE2)** | Desempeño en los niveles de menor fidelidad. | Media de η en R1 y R2. | Y₂; mayor es mejor | Razón (0–1) |
+| **η medio en R1–R4 (VD general)** | Capacidad de la política para llevar el enjambre a la rama objetivo cuando cambia la física. | Media de η en los cuatro niveles de la política π<sub>X</sub> entrenada con el régimen X; η = partículas que llegan a la rama objetivo / 200. | Y(X) = ¼ Σⱼ η(π<sub>X</sub>, Rⱼ); mayor es mejor | Razón (0–1) |
+| **η medio en R3–R4 (VD de HE1)** | Desempeño en los niveles de mayor fidelidad. | Media de η en R3 y R4. | Y₁(X); mayor es mejor | Razón (0–1) |
+| **η medio en R1–R2 (VD de HE2)** | Desempeño en los niveles de menor fidelidad. | Media de η en R1 y R2. | Y₂(X); mayor es mejor | Razón (0–1) |
 | **Simulador (control)** | Física y geometría del entorno. | Entorno v0.2 con R1–R4 congelados, igual para todas las políticas. | Versión del entorno | Nominal |
 | **Agente y presupuesto (control)** | Algoritmo, configuración y cantidad de experiencia. | PPO con la misma configuración, observación de 9 variables y el mismo número de interacciones. | Configuración; n.º de interacciones | Nominal; razón |
 | **Episodios de evaluación (control)** | Condiciones con que se mide cada política. | Mismas semillas de episodio y mismas 8 fases iniciales del pulso en todas las políticas y niveles. | Semillas y fases | Nominal |
-
