@@ -1,0 +1,12 @@
+parametro,hoy,calibrado,de_donde_sale,veces_hoy/calibrado
+ancho canal madre,1.0,1.0,escala (W = 50 µm),1.0
+ancho de cada rama,1.0,0.7937005259840997,ley de Murray,1.2599210498948732
+largo canal madre,5.0,5.0,"se mantiene (250 µm, en rango medido)",1.0
+largo de cada rama,4.0,4.0,"se mantiene (200 µm, en rango medido)",1.0
+ángulo de ramas (°),30.0,30.0,se mantiene (sin fuente aún),1.0
+paso de tiempo,0.05,0.05,"numérico, no cambia",1.0
+periodo del pulso T,20.0,351.4401347090382,latido / (W/U),0.05690869660222005
+amplitud del pulso A,0.9,0.3614703880190606,A = IR / (2 − IR),2.489830508474576
+browniano D,0.01,4.309345643436268e-06,Stokes–Einstein / (U W),2320.5379255737794
+radio de partícula a,0.05,0.0009999999999999998,(d_p/2) / W,50.000000000000014
+fuerza máxima F_max,0.3,0.000581733343044916,M_s V ∇B / (3πμd) / U,515.7001976708714

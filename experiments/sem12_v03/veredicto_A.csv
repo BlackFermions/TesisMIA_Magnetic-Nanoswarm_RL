@@ -1,0 +1,8 @@
+politica,par,diferencia,ic,se_distinguen
+rama,R1 − R2,0.0143,"[0.0117, 0.0168]",False
+rama,R2 − R3,0.0448,"[0.0258, 0.0663]",True
+rama,R3 − R4 mín,0.0192,"[0.0117, 0.0266]",False
+rama,R3 − R4 máx,0.2044,"[0.1850, 0.2217]",True
+perpendicular,R2 − R3,0.049,"[0.0266, 0.0767]",True
+perpendicular,R3 − R4 mín,0.0116,"[0.0046, 0.0186]",False
+perpendicular,R3 − R4 máx,0.1944,"[0.1694, 0.2152]",True

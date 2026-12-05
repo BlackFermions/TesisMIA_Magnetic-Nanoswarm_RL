@@ -1,0 +1,7 @@
+fuente de dispersión,D [m²/s],D* (sin unidades),desplazamiento por episodio [% de W]
+"browniano, nanopartícula 100 nm",3.786192533592623e-12,4.309345643436268e-06,0.8303585387950212
+"browniano, micropartícula 2 µm",1.8930962667963114e-13,2.1546728217181338e-07,0.18567381384430637
+"glóbulos rojos, Zydney–Colton, cizalla media",2.720202169277058e-10,0.0003096063198961778,7.038253418525682
+"glóbulos rojos, Zydney–Colton, cizalla en la pared",5.439173825980698e-10,0.0006190725860589439,9.952467722601819
+"glóbulos rojos, simulaciones (100 × ZC, cizalla media)",2.7202021692770577e-08,0.030960631989617775,70.38253418525682
+simulador actual (R4),,0.01,40.0

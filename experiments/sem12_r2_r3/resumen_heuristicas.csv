@@ -1,0 +1,25 @@
+politica,evaluacion,nivel,eta,ic_lo,ic_hi,perdida,atascada,transito,esfuerzo
+perpendicular,fase fija,R1,0.0,0.0,0.0,0.0,1.0,,0.0
+perpendicular,fase fija,R2,0.95,0.95,0.951,0.0,0.05,25.072,0.135
+perpendicular,fase fija,R3,0.95,0.95,0.951,0.0,0.05,15.326,0.058
+perpendicular,fase fija,R4,0.835,0.822,0.846,0.116,0.05,8.237,0.12
+perpendicular,todas las fases,R1,0.0,0.0,0.0,0.0,1.0,,0.0
+perpendicular,todas las fases,R2,0.95,0.95,0.95,0.0,0.05,25.072,0.135
+perpendicular,todas las fases,R3,0.95,0.95,0.951,0.0,0.05,20.947,0.093
+perpendicular,todas las fases,R4,0.87,0.863,0.877,0.081,0.049,12.742,0.175
+rama,fase fija,R1,0.979,0.973,0.984,0.0,0.021,31.345,1.0
+rama,fase fija,R2,0.957,0.954,0.96,0.0,0.043,13.79,1.0
+rama,fase fija,R3,0.954,0.952,0.957,0.0,0.046,10.567,1.0
+rama,fase fija,R4,0.872,0.865,0.88,0.079,0.049,7.017,1.0
+rama,todas las fases,R1,0.979,0.977,0.981,0.0,0.021,31.345,1.0
+rama,todas las fases,R2,0.957,0.956,0.958,0.0,0.043,13.79,1.0
+rama,todas las fases,R3,0.956,0.955,0.957,0.0,0.044,13.583,1.0
+rama,todas las fases,R4,0.907,0.901,0.914,0.045,0.048,10.091,1.0
+sin fuerza,fase fija,R1,0.0,0.0,0.0,0.0,1.0,,0.0
+sin fuerza,fase fija,R2,0.47,0.456,0.486,0.48,0.05,13.039,0.0
+sin fuerza,fase fija,R3,0.47,0.455,0.485,0.481,0.05,9.216,0.0
+sin fuerza,fase fija,R4,0.481,0.468,0.495,0.469,0.05,7.455,0.0
+sin fuerza,todas las fases,R1,0.0,0.0,0.0,0.0,1.0,,0.0
+sin fuerza,todas las fases,R2,0.47,0.465,0.475,0.48,0.05,13.039,0.0
+sin fuerza,todas las fases,R3,0.469,0.464,0.475,0.481,0.05,12.796,0.0
+sin fuerza,todas las fases,R4,0.484,0.479,0.488,0.467,0.049,11.646,0.0

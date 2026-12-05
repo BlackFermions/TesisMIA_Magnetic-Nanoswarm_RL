@@ -1,0 +1,8 @@
+{
+  "nivel": "R3",
+  "semilla_ppo": 1000,
+  "pasos": 300000,
+  "minutos": 19.11544361511866,
+  "escenario": "A",
+  "R4_dispersion": "R4 m\u00e1x"
+}
