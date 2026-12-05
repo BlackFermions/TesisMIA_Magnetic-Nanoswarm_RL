@@ -1,12 +1,22 @@
-# Matriz de consistencia y operacionalización de variables (versión preliminar)
+# Matriz de consistencia y operacionalización de variables 
 
-**Tesis:** Generalización de políticas de aprendizaje por refuerzo ante diferentes niveles de fidelidad de simulación · **Estudiante:** Brayan Bruce Pérez Escobar · **Asesora:** Mtr. Ing. María Fernanda Tejada Begazo · **Curso:** Proyecto de Investigación 2 (Glen Rodríguez) · Lima, diciembre de 2026
+Tesis: Generalización de políticas de aprendizaje por refuerzo entre niveles de fidelidad de simulación en el direccionamiento de enjambres de micropartículas en una bifurcación vascular  
+Estudiante: Brayan Bruce Pérez Escobar 
+Asesora: Mtr. Ing. María Fernanda Tejada Begazo 
+Curso: Proyecto de Investigación 2 (Glen Rodríguez) 
+Lima, diciembre de 2026
 
 ## 1. Problema y pregunta de investigación
 
-**Situación problemática.** Las políticas de aprendizaje por refuerzo (RL) para micro y nanorrobots se entrenan en simulación, y la alta fidelidad física es costosa. Una política entrenada con física simplificada puede fallar cuando la física cambia; Medany et al. (2025) lo observaron al agregar flujo, sin estudiarlo de forma sistemática. Caso de estudio: un enjambre de 200 partículas que una fuerza de control idealizada y común dirige a la rama objetivo de una bifurcación en Y simulada, en cuatro niveles: **R1** sin flujo, **R2** flujo estacionario, **R3** flujo pulsátil y **R4** pulsátil con movimiento browniano.
+Situación problemática.
+Las políticas de aprendizaje por refuerzo (RL) para micro y nanorrobots se entrenan en simulación, y la alta fidelidad física es costosa y peligrosa el testeo. Una política entrenada con física simplificada puede fallar cuando la física cambia; Medany et al. (2025) lo observaron al agregar flujo, sin estudiarlo de forma sistemática. Caso de estudio: un enjambre de 200 partículas que una fuerza de control idealizada y común dirige a la rama objetivo de una bifurcación en Y simulada, en cuatro niveles: 
+R1 sin flujo, 
+R2 flujo estacionario, 
+R3 flujo pulsátil y 
+R4 pulsátil con movimiento browniano (actualizado a choque con globulos rojos en el ultimo test).
 
-**Pregunta general.** ¿En qué medida el entrenamiento con un currículo progresivo de fidelidad (R1 → R2 → R3 → R4) aumenta el desempeño medio de una política PPO en los cuatro niveles de fidelidad, frente a la mejor política entrenada en un único nivel, con el mismo presupuesto de interacciones con el entorno?
+Pregunta general:
+En qué medida el entrenamiento con un currículo progresivo de fidelidad (R1 → R2 → R3 → R4) aumenta el desempeño medio de una política PPO en los cuatro niveles de fidelidad, frente a la mejor política entrenada en un único nivel (Heuristica de fuerza vertical), con el mismo presupuesto de interacciones con el entorno?
 
 ## 2. Matriz de consistencia
 
@@ -28,10 +38,3 @@
 | **Agente y presupuesto (control)** | Algoritmo, configuración y cantidad de experiencia. | PPO con la misma configuración, observación de 9 variables y el mismo número de interacciones. | Configuración; n.º de interacciones | Nominal; razón |
 | **Episodios de evaluación (control)** | Condiciones con que se mide cada política. | Mismas semillas de episodio y mismas 8 fases iniciales del pulso en todas las políticas y niveles. | Semillas y fases | Nominal |
 
-## 4. Plan de generalización fuera de la muestra (Plan B)
-
-Sin datos de un sistema físico, se usan divisiones robustas y un cambio sintético; el alcance es la generalización entre simuladores.
-
-- **Hold-out:** un bloque nuevo de semillas de reporte, nunca usado en decisiones, para contrastar las hipótesis.
-- **Cambio sintético:** con las políticas congeladas, barrer fuera del rango de entrenamiento la difusión browniana y la amplitud del pulso (incluido el rango calibrado para una arteriola, 0.22–0.69), y reportar η según la intensidad.
-- **Reporte:** η interno (media ± desviación entre semillas) frente a externo (IC por bootstrap), con su diferencia.
