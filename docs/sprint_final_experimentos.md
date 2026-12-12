@@ -199,7 +199,7 @@ Figura 13. η por nivel y η medio del currículo, de πR4, de πR1 y de la heur
 
 El currículo no cumple el criterio de éxito (−0.263). Casi toda la diferencia está en R1, porque en R2–R4 queda cerca de πR4 (0.864 frente a 0.895). El currículo aprendió R1 recién al final de esa etapa y lo olvidó al entrenar en R2. R2 y R3 sí se conservaron durante la etapa de R4. Al final se comporta como πR2 y πR3, que tampoco funcionan en R1.
 
-La interpretación de este resultado está pendiente de definir con el autor.
+
 
 ---
 
@@ -208,23 +208,11 @@ La interpretación de este resultado está pendiente de definir con el autor.
 1. La recompensa de Medany adaptada resuelve los atorados de R1 frente al modelo base (20 de 20 episodios frente a 8 de 20).
 2. Ese cambio hizo caer el aprendizaje de R4 porque el desvío a la otra rama no se castigaba lo suficiente. Con β = 12 la política de R4 recupera la generalización y supera al modelo base. Se adopta β = 12.
 3. Sobre el costo de fuerza $w_u$, la conclusión está pendiente de redactar con el autor.
-4. La inestabilidad del aprendizaje en R1 no depende solo de la recompensa. La política alcanza la conducta correcta y la pierde en actualizaciones posteriores, y el cambio de `n_steps` no la explicó.
+4. La inestabilidad del aprendizaje en R1 no depende solo de la recompensa. La política alcanza la conducta correcta y la pierde en actualizaciones posteriores, y el cambio de n_steps no la explicó.
 5. En la matriz final, πR1 mejora de 0.156 a 0.836 en η medio y πR4 sigue siendo la que mejor generaliza (0.911).
 6. Con este diseño y una sola semilla, el currículo no cumple el criterio de éxito (0.648 frente a 0.911), principalmente porque pierde el desempeño en R1. La interpretación queda pendiente de definir con el autor.
 
----
 
-## 8. Ideas de mejora para el siguiente sprint
-
-| Idea | Familia | Costo estimado |
-|---|---|---|
-| Reportar el mejor modelo según la validación y no el último | Protocolo | No requiere reentrenar, porque los modelos intermedios ya están guardados |
-| Usar semillas de prueba separadas (7000 a 7019) para el reporte final | Rigor de la evaluación | Unos 15 minutos de evaluación |
-| Repetir las comparaciones clave con 3 semillas de PPO | Estabilidad | Entre 2 y 3 horas |
-| Evaluar variantes del currículo, por ejemplo con repaso de los niveles anteriores o con otro tope para R1 | Hipótesis principal | Unos 70 minutos por variante |
-| Variar el horizonte de R1, que hoy deja poco margen sobre los 1370 pasos del viaje | Sensibilidad | Unos 30 minutos por valor |
-| Ablación de μ, κ y λ, de uno en uno | Ablación | Alrededor de 1 hora por término (R1 y R4) |
-| Agregar ruido a las observaciones de las políticas congeladas | Robustez | Solo evaluación |
 
 ---
 
