@@ -2,48 +2,46 @@
 
 Proyecto de Investigación II, semanas 13 y 14. Rama `sprint5-busquedaHiperparametros`. Los resultados se obtuvieron el 11 de diciembre de 2026.
 
-La tesis estudia la generalización de políticas de aprendizaje por refuerzo ante distintos niveles de fidelidad de simulación (R1 a R4). Un agente PPO controla un enjambre de 200 micropartículas magnéticas en una bifurcación en Y, en el entorno v0.3, escenario A.
+La tesis estudia la generalización de políticas de aprendizaje por refuerzo ante distintos niveles de fidelidad de simulación (R1 a R4). Un agente PPO controla un enjambre de 200 micropartículas magnéticas en una bifurcación en Y, en el entorno v0.3, escenario A. R1 no tiene flujo, R2 tiene flujo estacionario, R3 flujo pulsátil y R4 flujo pulsátil con dispersión por glóbulos rojos.
+
+El sprint parte del modelo base de la semana 12 y lo mejora en tres cambios sucesivos de la función de recompensa. Luego compara la matriz de políticas antes y después de los cambios y, al final, prueba el entrenamiento por currículo.
+
+| Paso | Qué se hizo | Familia del catálogo | Sección |
+|---|---|---|---|
+| 0 | Modelo base (sem12) | Referencia | 1 |
+| 1 | Recompensa de Medany con castigo a las partículas atoradas (μ) | Comparación con la referencia | 2 |
+| 2 | Subir el castigo por desvío a la otra rama (β = 12) | Sensibilidad de pesos de la recompensa | 3 |
+| 3 | Quitar el costo de fuerza ($w_u$ = 0) | Ablación de un término de la recompensa | 4 |
+| 4 | Matriz de políticas antes y después | Generalización | 5 |
+| 5 | Currículo R1 → R4 frente a entrenar solo en R4 | Hipótesis principal de la tesis | 6 |
+
+En todos los casos la métrica es η, la fracción de partículas que llega a la rama objetivo, medida en 20 episodios fijos por nivel. Las variantes no se comparan por su retorno, porque la recompensa cambia entre ellas. Todas usan PPO con la misma configuración, la semilla 1000 y 300 000 pasos por política.
 
 ---
 
-## 1. Objetivo del sprint
+## 1. Modelo base (sem12)
 
-El objetivo es obtener evidencia sobre lo que aporta cada componente de la función de recompensa y sobre las condiciones en que la solución funciona. La comparación se hace contra la mejor configuración estable del sprint anterior (sem12).
+PPO con lr 3·10⁻⁴, γ 0.995, 4 entornos, `n_steps` 512, batch 256 y 10 épocas. La recompensa es
 
-| Familia del catálogo | Experimento | Sección |
-|---|---|---|
-| Comparación con la referencia (obligatorio) | Recompensa de Medany adaptada frente a la recompensa de sem12 | 4 |
-| Sensibilidad de los pesos de la recompensa | β = 2 frente a β = 12 | 5 |
-| Ablación de términos de la recompensa | Con y sin costo de fuerza $w_u$ | 6 |
-| Análisis de casos exitosos y fallidos | Modos de fallo observados | 7 |
-| Sensibilidad de un hiperparámetro de PPO | `n_steps` = 512 frente a 2048 en R1 | 8 |
-| Generalización | Matriz 4 × 4 con la recompensa elegida | 9 |
-| Hipótesis principal de la tesis | Currículo R1 → R4 frente a entrenar solo en R4 | 10 |
+$$
+r = 0.1\,\Delta d + 1\,\Delta\eta_{obj} - 0.5\,\Delta\eta_{otra} - (0.08/1519)\lVert F\rVert^2
+$$
 
----
+![Matriz del modelo base](../results/figures/fig31_ppo_v03_matriz_A.png)
 
-## 2. Configuración de referencia (sem12)
+Figura 1. Matriz del modelo base. A la izquierda η (fila = nivel de entrenamiento, columna = nivel de evaluación) y a la derecha la pérdida al cambiar de nivel (FidelityGap).
 
-- Entorno v0.3, escenario A, con una micropartícula de 5 µm y un gradiente de 5 T/m. La fuerza máxima es F_max = 0.158 y el horizonte es de 1519 pasos. R1 no tiene flujo, R2 tiene flujo estacionario, R3 flujo pulsátil y R4 flujo pulsátil con dispersión por glóbulos rojos.
-- PPO con lr 3·10⁻⁴, γ 0.995, 4 entornos, `n_steps` 512, batch 256 y 10 épocas. Se usa `VecNormalize` solo en las observaciones, la observación `sin_fase` y una fase del latido al azar durante el entrenamiento. Semilla 1000 y 300 000 pasos por política.
-- Recompensa de sem12, $r = 0.1\,\Delta d + 1\,\Delta\eta_{obj} - 0.5\,\Delta\eta_{otra} - (0.08/1519)\lVert F\rVert^2$.
-- La métrica es η, la fracción de partículas que llega a la rama objetivo. Se mide en 20 episodios fijos por nivel (semillas 5000 a 5019, con cuatro fases del latido) y es la misma para todas las variantes. Las variantes no se comparan por su retorno, porque la definición de la recompensa cambia entre ellas.
+El problema principal está en R1. La política entrenada en R1 llega en solo 8 de 20 episodios y no funciona en R2 ni en R3. En los episodios que fallan, el enjambre se queda atorado en la entrada porque la política empuja hacia atrás (61 % de los pasos).
 
-Matriz de la referencia. Cada fila es el nivel de entrenamiento y cada columna el nivel de evaluación.
+![Diagnóstico de R1 en el modelo base](../results/figures/fig32_diagnostico_R1_A.png)
 
-| sem12 | R1 | R2 | R3 | R4 |
-|---|---|---|---|---|
-| πR1 | 0.400 | 0.000 | 0.000 | 0.222 |
-| πR2 | 0.958 | 0.958 | 0.955 | 0.675 |
-| πR3 | 0.000 | 0.950 | 0.938 | 0.756 |
-| πR4 | 0.966 | 0.952 | 0.944 | 0.754 |
-| Heurística "rama" | 0.962 | 0.948 | 0.901 | 0.702 |
-
-El problema de partida es que πR1 llega en solo 8 de 20 episodios y no funciona en R2 ni en R3.
+Figura 2. Modelo base en R1. A la izquierda el avance de cada episodio (verde llega, rojo no llega). A la derecha la dirección de la fuerza aplicada. Los episodios rojos se quedan en 0 empujando hacia atrás y hacia abajo.
 
 ---
 
-## 3. Cambio evaluado. Recompensa basada en Medany et al. (2025), adaptada al enjambre
+## 2. Cambio 1. Recompensa de Medany con castigo a las partículas atoradas
+
+Se reemplazó la recompensa por una basada en Medany et al. (2025), adaptada al enjambre. El término μ castiga a cada partícula pegada a la pared cuando la fuerza la empuja contra ella, que es lo que ocurría con las partículas atoradas. También se agregaron un castigo por tiempo (λ) y un término κ para la posición respecto del centro cuando hay flujo.
 
 $$
 r_t = \frac{c}{N}\sum_{i\,\in\,\text{activas}}\Big[\Big(\frac{1}{d_i+\varepsilon} - \lambda\Big) - \mu\,\mathbb{1}[\text{pared}_i]\max\!\Big(0,\tfrac{F\cdot n_i}{\lVert F\rVert}\Big) - \kappa\,\mathbb{1}[\text{castigada}_i]\Big]
@@ -53,38 +51,51 @@ $$
 | Término | Valor | Qué incentiva |
 |---|---|---|
 | Distancia $1/(d+\varepsilon)$, con ε = 0.1 | c = 2/1519 | Acercarse a la meta |
-| λ (tiempo) | 10 | Llegar pronto, ya que cada partícula activa cuesta en cada paso |
-| μ (pared) | 0.5 | No empujar contra la pared, en proporción a la inclinación de F hacia ella |
-| κ (centro) | 0.5 | Alejarse del centro al ir contra el flujo e ir por el centro al ir a favor. Sin flujo no actúa |
+| λ (tiempo) | 10 | Llegar pronto, cada partícula activa cuesta en cada paso |
+| μ (pared) | 0.5 | No empujar contra la pared, en proporción a la inclinación de la fuerza hacia ella |
+| κ (centro) | 0.5 | Alejarse del centro al ir contra el flujo e ir por el centro al ir a favor |
 | α (llegada) | 10 | Cada partícula que entra en la rama objetivo |
-| β (otra rama) | 2 y luego 12 (sección 5) | Castigo por cada partícula que entra en la otra rama |
-| $w_u$ (esfuerzo) | 0.08/1519 o 0 (sección 6) | Costo por usar el imán |
+| β (otra rama) | 2 | Castigo por cada partícula que entra en la otra rama |
+| $w_u$ (esfuerzo) | 0.08/1519 | Costo por usar el imán |
 
-El código está en [sem13_recompensa_medany.ipynb](../notebooks/sem13_recompensa_medany.ipynb), secciones 8 a 12.
+### 2.1 Resultado en R1
 
----
+| Recompensa | η medio | Llegaron | Pasos empujando hacia atrás | \|F\| medio |
+|---|---|---|---|---|
+| Modelo base | 0.400 | 8/20 | 61 % | 0.95 |
+| Medany, primer intento (c = 1/1519) | 0.000 | 0/20 | 7 % | 0.24 |
+| Medany (c = 2/1519) | 0.960 | 20/20 | 0 % | 0.98 |
 
-## 4. Experimento obligatorio. Recompensa adaptada frente a la referencia en R1
+![Diagnóstico de R1 con la nueva recompensa](../results/figures/sem13_v2/fig35_diagnostico_R1_v2.png)
 
-Política entrenada y evaluada en R1, con 20 episodios.
+Figura 3. R1 con el modelo base (arriba), el primer intento (al medio) y la recompensa final de este cambio (abajo). Con la nueva recompensa todos los episodios llegan y la fuerza apunta siempre hacia la meta.
 
-| Recompensa | η medio | Llegaron | Pasos medios | \|F\| medio | Pasos empujando hacia atrás |
+En el primer intento la política empujaba con poca fuerza y se quedaba a medio camino, porque el término de distancia pesaba poco frente al costo de fuerza. Al subir c, la política deja de atorarse y llega en todos los episodios. Como en este cambio se modificaron varios términos a la vez, la mejora no se atribuye solo a μ.
+
+### 2.2 Efecto en los demás niveles. Cae el aprendizaje en R4
+
+![Convergencia por nivel con el cambio 1](../results/figures/sem13_v2/fig36_convergencia_v2_niveles.png)
+
+Figura 4. η de evaluación durante el entrenamiento en cada nivel, con el modelo base (gris) y con el cambio 1 (azul). En R4 la curva azul baja de 0.80 a 0.69.
+
+![Matriz con el cambio 1](../results/figures/sem13_v2/fig37_matriz_v2.png)
+
+Figura 5. Matriz con el cambio 1. La política entrenada en R4 ya no funciona en R1 (η = 0) y baja a 0.59 en R2 y R3.
+
+| πR4 | η en R1 | η en R2 | η en R3 | η en R4 | Partículas a la otra rama en R4 |
 |---|---|---|---|---|---|
-| sem12 (referencia) | 0.400 | 8/20 | 1461 | 0.95 | 61 % |
-| Medany adaptada, primera versión (c = 1/1519) | 0.000 | 0/20 | 1519 | 0.24 | 7 % |
-| Medany adaptada (c = 2/1519) | 0.960 | 20/20 | 1369 | 0.98 | 0 % |
+| Modelo base | 0.966 | 0.952 | 0.944 | 0.754 | 19.7 % |
+| Cambio 1 | 0.000 | 0.591 | 0.596 | 0.656 | 29.5 % |
 
-La primera versión empujaba con poca fuerza y se quedaba a medio camino. Al subir c y tomar α, β, λ y ε de Medany, la política llega en todos los episodios. Como cambiaron varios parámetros a la vez, la mejora no se atribuye a uno solo.
-
-Las figuras son [fig34](../results/figures/sem13_v2/fig34_convergencia_R1_v2.png) y [fig35](../results/figures/sem13_v2/fig35_diagnostico_R1_v2.png).
+El cambio 1 resolvió los atorados en R1, pero la política entrenada en R4 empezó a mandar más partículas a la otra rama y perdió su capacidad de generalizar.
 
 ---
 
-## 5. Sensibilidad del castigo β por partícula entregada a la otra rama
+## 3. Cambio 2. Castigo suficiente al desvío (β = 12)
 
-Con β = 2, πR4 perdía partículas hacia la otra rama y no funcionaba en R1. Con β bajo, mandar partículas a la otra rama resulta rentable porque dejan de pagar λ. Se probó β = 12 sin cambiar nada más.
+Con β = 2 el desvío a la otra rama no se castigaba lo suficiente. Una partícula que se va a la otra rama deja de estar activa y ya no paga el castigo por tiempo λ. Si β es menor que lo que esa partícula pagaría por seguir activa, mandarla a la otra rama le conviene al agente. Por eso se subió β a 12, más que el premio por llegar (α = 10), sin cambiar nada más.
 
-Antes de entrenar se midió la alineación entre el retorno y η sobre 6 heurísticas, mediante la correlación de Spearman.
+Antes de entrenar se verificó que la nueva recompensa ordena mejor a 6 heurísticas según su η (correlación de Spearman entre retorno y η).
 
 | Nivel | β = 2 | β = 12 |
 |---|---|---|
@@ -93,99 +104,64 @@ Antes de entrenar se midió la alineación entre el retorno y η sobre 6 heurís
 | R3 | 0.919 | 0.960 |
 | R4 | 0.936 | 0.975 |
 
-Luego se entrenó la política en R4 y se evaluó en los cuatro niveles, con 20 episodios por casilla.
+![Convergencia con β = 12](../results/figures/sem13_v2/fig42_convergencia_v3_beta12.png)
 
-| πR4 | η en R1 | η en R2 | η en R3 | η en R4 | Otra rama en R4 |
+Figura 6. Arriba, η de evaluación con el modelo base (gris), β = 2 (azul) y β = 12 (rojo). Abajo, retorno y η de los episodios de entrenamiento con β = 12. En R4 la curva roja ya no cae y en R1 es idéntica a la de β = 2.
+
+| πR4 | η en R1 | η en R2 | η en R3 | η en R4 | Partículas a la otra rama en R4 |
 |---|---|---|---|---|---|
-| sem12 (referencia) | 0.966 | 0.952 | 0.944 | 0.754 | 19.7 % |
+| Modelo base | 0.966 | 0.952 | 0.944 | 0.754 | 19.7 % |
 | β = 2 | 0.000 | 0.591 | 0.596 | 0.656 | 29.5 % |
 | β = 12 | 0.960 | 0.953 | 0.955 | 0.771 | 18.0 % |
-| Heurística "rama" | 0.962 | 0.948 | 0.901 | 0.702 | |
 
-Con β = 12, πR4 vuelve a funcionar en R1, R2 y R3, supera a la referencia en R4 y su aprendizaje ya no decae (con β = 2 bajaba de 0.80 a 0.69). En R1 β no tiene efecto, porque sin flujo ninguna partícula llega a la otra rama. Se adoptó β = 12.
-
-La figura es [fig42](../results/figures/sem13_v2/fig42_convergencia_v3_beta12.png) y el código está en [sem13_v2_niveles.ipynb](../notebooks/sem13_v2_niveles.ipynb), sección 10.
+Con β = 12 la política de R4 vuelve a funcionar en los cuatro niveles, ya no cae durante el entrenamiento y supera al modelo base en R4. En R1 el cambio no tiene efecto, porque sin flujo ninguna partícula llega a la otra rama. Se adoptó β = 12.
 
 ---
 
-## 6. Ablación del costo de fuerza $w_u$
+## 4. Cambio 3. Ablación del costo de fuerza ($w_u$ = 0)
 
-La versión A usa $w_u$ = 0.08/1519 y la versión B usa $w_u$ = 0. Todo lo demás es igual. En R1, B es idéntica a la corrida "v2b" de [sem13_recompensa_medany.ipynb](../notebooks/sem13_recompensa_medany.ipynb), sección 15.
+En R1 la evaluación de la política oscilaba durante el entrenamiento y caía a η = 0 varias veces. En esas caídas la política empujaba con poca fuerza, lo que el costo $w_u$ hace rentable. Como la tesis no optimiza energía, se probó quitar ese término. La versión A mantiene $w_u$ = 0.08/1519 y la versión B usa $w_u$ = 0, con todo lo demás igual (β = 12).
 
-### 6.1 Curva de evaluación en R1 (8 episodios cada 20 000 pasos)
+![Ablación de w_u, convergencia](../results/figures/sem13_ablacion_curriculo/fig45_ablacion_wu_convergencia.png)
 
-| | Primera evaluación con η ≥ 0.9 | Evaluaciones en η ≈ 0 después de esa | η medio en las últimas 5 evaluaciones | η de entrenamiento en el último 20 % |
+Figura 7. η de evaluación (arriba) y de entrenamiento (abajo) en R1 y R4, con el modelo base (gris), la versión A (rojo) y la versión B (azul).
+
+![Modelos intermedios en R1](../results/figures/sem13_v2/fig44_fotos_v2_vs_v2b.png)
+
+Figura 8. Modelos guardados cada 20 000 pasos en R1, con $w_u$ (azul) y sin $w_u$ (rojo). De arriba abajo, η, fuerza media y paso en que el enjambre empieza a avanzar. Con $w_u$ las caídas coinciden con fuerza baja y arranque tardío.
+
+| R1 | Caídas a η ≈ 0 después de aprender | η medio en las últimas 5 evaluaciones | Política final, η | Política final, llegaron |
 |---|---|---|---|---|
-| A (con $w_u$) | 80 000 | 4 (100k, 120k, 220k, 260k) | 0.583 | 0.712 |
-| B ($w_u$ = 0) | 140 000 | 0 | 0.939 | 0.932 |
+| A (con $w_u$) | 4 | 0.583 | 0.960 | 20/20 |
+| B ($w_u$ = 0) | 0 | 0.939 | 0.665 | 13/20 |
 
-### 6.2 Modelos guardados cada 20 000 pasos en R1 (8 episodios por modelo)
+![Ablación de w_u en los cuatro niveles](../results/figures/sem13_ablacion_curriculo/fig46_ablacion_wu_niveles.png)
 
-| Modelos de 160k a 280k | A (con $w_u$) | B ($w_u$ = 0) |
-|---|---|---|
-| Modelos con 8/8 episodios que llegan | 5 de 7 | 7 de 7 |
-| \|F\| medio en los modelos que fallan | 0.79 y 0.58 | ninguno falla |
-| Paso en que el enjambre empieza a avanzar | entre 83 y 158, y 338 y 602 en los que fallan | entre 61 y 123 |
+Figura 9. η en los cuatro niveles de las políticas A y B entrenadas en R1 (izquierda) y en R4 (derecha). La línea negra es la heurística que empuja siempre hacia la rama.
 
-### 6.3 Política final (20 episodios por casilla)
+Sin $w_u$ desaparecen las caídas por fuerza débil durante el entrenamiento. Sin embargo, la política final de B en R1 falla en 7 de 20 episodios por otro motivo, porque vuelve a empujar hacia atrás y se queda en la entrada. Este atasco aparece en las últimas actualizaciones, después de un periodo en que la política sí llegaba, y no se debe al ruido de exploración (con ruido empeora a 4 de 20). En R4, A y B dan el mismo resultado.
 
-| Política | η en R1 | η en R2 | η en R3 | η en R4 | \|F\| medio en los primeros 300 pasos de R1 |
-|---|---|---|---|---|---|
-| A, entrenada en R1 | 0.960 | 0.955 | 0.955 | 0.777 | 0.95 |
-| B, entrenada en R1 | 0.665 | 0.953 | 0.955 | 0.771 | 0.59 |
-| A, entrenada en R4 | 0.960 | 0.954 | 0.955 | 0.771 | 1.00 |
-| B, entrenada en R4 | 0.960 | 0.954 | 0.954 | 0.776 | 1.00 |
+Para revisar si la inestabilidad de R1 venía de PPO, se probó `n_steps` = 2048 en lugar de 512, para que cada actualización vea episodios completos de R1.
 
-En R1, jugando la política con el ruido de exploración (como al entrenar), A llega en 19 de 20 episodios y B en 4 de 20.
+![n_steps 512 frente a 2048](../results/figures/sem13_v2/fig50_R1_nsteps_512_vs_2048.png)
 
-Sin $w_u$ desaparecen las caídas por fuerza débil que tenía A. Pero la política final de B en R1 falla en 7 de 20 episodios por otro motivo, porque empuja hacia atrás y se queda en la entrada. En R4, A y B dan el mismo resultado.
+Figura 10. η de evaluación en R1 con `n_steps` = 512 (gris) y 2048 (verde), con $w_u$ (izquierda) y sin $w_u$ (derecha).
+
+Con 2048 el aprendizaje es más lento y con $w_u$ siguen apareciendo caídas, así que este cambio no explica la inestabilidad de R1.
 
 La conclusión sobre $w_u$ está pendiente de redactar con el autor.
 
-Las figuras son [fig43](../results/figures/sem13_v2/fig43_convergencia_R1_v2b.png), [fig44](../results/figures/sem13_v2/fig44_fotos_v2_vs_v2b.png), [fig45](../results/figures/sem13_ablacion_curriculo/fig45_ablacion_wu_convergencia.png) y [fig46](../results/figures/sem13_ablacion_curriculo/fig46_ablacion_wu_niveles.png).
-
 ---
 
-## 7. Análisis de casos fallidos
+## 5. Matriz de políticas antes y después de los cambios
 
-| Modo de fallo | Dónde se observó | Evidencia |
-|---|---|---|
-| Fuerza débil y arranque tardío | R1, primera versión y versión A (caídas en 100k, 120k, 220k y 260k) | \|F\| entre 0.24 y 0.79. El enjambre empieza a avanzar entre los pasos 338 y 637, frente a 61 a 158 cuando llega |
-| Atasco empujando hacia atrás | R1, versión B, política final | 6 de 20 episodios con avance de 0 %, el 100 % de los pasos hacia atrás y \|F\| ≈ 0.96 |
-| Pérdida hacia la otra rama | R4 con β = 2 | 29.5 % de las partículas va a la otra rama (18.0 % con β = 12) |
-| Falta de tiempo | R1, episodios lentos | Por ejemplo, la versión B con la semilla 5017 termina con η = 0.82 y el enjambre casi en la salida, con \|F\| = 0.80. A fuerza máxima, el viaje toma unos 1370 de los 1519 pasos |
-| Fuerza en dirección poco eficiente | R1, política del currículo (sección 10) | Fuerza alta (\|F\| = 0.91) a unos 51°, sin llegar en ningún episodio dentro del horizonte |
+La matriz final usa la versión B (β = 12 y $w_u$ = 0). Se compara con la del modelo base (Figura 1).
 
-El atasco de B no se debe al ruido de exploración, porque con ruido empeora (4 de 20). Aparece en las últimas actualizaciones del entrenamiento, después de un periodo en que la política sí llegaba.
+![Matriz final](../results/figures/sem13_ablacion_curriculo/fig47_matriz_B.png)
 
-El código está en [sem13_recompensa_medany.ipynb](../notebooks/sem13_recompensa_medany.ipynb), secciones 13 y 15.2 a 15.4, y en [sem13_v2_niveles.ipynb](../notebooks/sem13_v2_niveles.ipynb), sección 8.
+Figura 11. Matriz final. A la izquierda η, al centro la pérdida al cambiar de nivel (FidelityGap) y a la derecha la diferencia con el modelo base (azul mejora, rojo empeora).
 
----
-
-## 8. Sensibilidad de `n_steps` de PPO en R1
-
-Con `n_steps` = 512, cada actualización de PPO ve solo un tercio de un episodio de R1, y podría alterar la acción del inicio sin datos del inicio. Este valor se fijó cuando el horizonte era de 800 pasos. Se probó 2048, que cubre episodios completos, con las versiones A y B.
-
-| Recompensa | n_steps | Primera evaluación con η ≥ 0.9 | Caídas a η ≈ 0 después | η medio en las últimas 5 evaluaciones | Episodios de entrenamiento que llegan | Final sin ruido | Final con ruido (3 muestras) |
-|---|---|---|---|---|---|---|---|
-| A | 512 | 80 000 | 4 | 0.583 | 74/200 | 20/20 | 57/60* |
-| A | 2048 | 120 000 | 2 | 0.875 | 2/196 | 20/20 | 33/60 |
-| B | 512 | 140 000 | 0 | 0.939 | 87/204 | 13/20 | 12/60* |
-| B | 2048 | 240 000 | 0 | 0.875 | 2/196 | 20/20 | 18/60 |
-
-\* Con `n_steps` = 512, las 3 muestras con ruido salieron idénticas por un error en la semilla, que ya se corrigió. Equivalen a 20 episodios repetidos.
-
-Con 2048 el aprendizaje es más lento y A sigue teniendo caídas. Las políticas finales llegan sin ruido, pero con ruido fallan en la mitad o más de los episodios. El resultado no confirma que `n_steps` sea la causa de la inestabilidad.
-
-La figura es [fig50](../results/figures/sem13_v2/fig50_R1_nsteps_512_vs_2048.png) y el código está en [sem13_recompensa_medany.ipynb](../notebooks/sem13_recompensa_medany.ipynb), sección 15.5.
-
----
-
-## 9. Generalización con la matriz 4 × 4 (versión B)
-
-Cada política se entrenó en un nivel (fila) y se evaluó en los cuatro (columnas), con las mismas 20 semillas y fases que la referencia.
-
-| B | R1 | R2 | R3 | R4 | η medio R1–R4 | η medio R1–R4 en sem12 |
+| Política | R1 | R2 | R3 | R4 | η medio | η medio en el modelo base |
 |---|---|---|---|---|---|---|
 | πR1 | 0.665 | 0.953 | 0.955 | 0.771 | 0.836 | 0.156 |
 | πR2 | 0.000 | 0.936 | 0.897 | 0.644 | 0.619 | 0.887 |
@@ -193,26 +169,17 @@ Cada política se entrenó en un nivel (fila) y se evaluó en los cuatro (column
 | πR4 | 0.960 | 0.954 | 0.954 | 0.776 | 0.911 | 0.904 |
 | Heurística "rama" | 0.962 | 0.948 | 0.901 | 0.702 | 0.878 | 0.878 |
 
-FidelityGap, definido como Gap(i → j) = η(πRi en Ri) − η(πRi en Rj). Un valor positivo indica que la política pierde desempeño al cambiar de nivel.
-
-| B | R1 | R2 | R3 | R4 |
-|---|---|---|---|---|
-| πR1 | 0 | −0.288 | −0.290 | −0.106 |
-| πR2 | 0.936 | 0 | 0.039 | 0.292 |
-| πR3 | 0.945 | −0.006 | 0 | 0.210 |
-| πR4 | −0.184 | −0.178 | −0.178 | 0 |
-
-En su propio nivel, la diferencia de PPO frente a la heurística es de −0.297 en R1, −0.012 en R2, +0.044 en R3 y +0.073 en R4.
-
-πR4 es la que mejor generaliza (0.911), igual que en sem12. πR1 mejora mucho frente a sem12 (de 0.156 a 0.836). πR2 y πR3 no funcionan en R1. Entrenar con flujo pierde entre 0.21 y 0.29 al pasar a R4, mientras que entrenar en R4 no pierde nada al pasar a niveles más simples.
-
-La figura es [fig47](../results/figures/sem13_ablacion_curriculo/fig47_matriz_B.png) y el código está en [sem13_ablacion_matriz_curriculo.ipynb](../notebooks/sem13_ablacion_matriz_curriculo.ipynb), secciones 5 a 7.
+La mejora principal está en πR1, que pasa de 0.156 a 0.836 en η medio y ahora funciona en R2, R3 y R4. πR4 sigue siendo la que mejor generaliza (0.911). πR2 empeora en R1 (de 0.958 a 0) y πR3 se mantiene igual. Las políticas entrenadas con flujo pierden entre 0.21 y 0.29 al pasar a R4, mientras que la entrenada en R4 no pierde al pasar a niveles más simples.
 
 ---
 
-## 10. Currículo R1 → R2 → R3 → R4 frente a entrenar solo en R4
+## 6. Entrenamiento por currículo
 
 Una sola política (versión B) entrena en orden R1, R2, R3 y R4. Cambia de nivel con η ≥ 0.90 en 3 evaluaciones seguidas o al llegar a 75 000 pasos. Usa el mismo presupuesto que una política fija (300 000 pasos). Gana si su η medio en R1–R4 supera al de πR4 (bitácora, entrada 12).
+
+![Avance del currículo](../results/figures/sem13_ablacion_curriculo/fig48_curriculo_avance.png)
+
+Figura 12. Arriba, η en los cuatro niveles durante el currículo. Las franjas indican el nivel en que se entrena y la línea discontinua es πR4 evaluada en R4. Abajo, η de los episodios de entrenamiento.
 
 | Nivel | Pasos en el nivel | Motivo del cambio |
 |---|---|---|
@@ -221,48 +188,33 @@ Una sola política (versión B) entrena en orden R1, R2, R3 y R4. Cambia de nive
 | R3 | 30 720 | η ≥ 0.90 en 3 evaluaciones seguidas |
 | R4 | 167 936 | Fin del presupuesto |
 
-Evolución de η durante el currículo, con evaluaciones en los cuatro niveles.
+![Currículo frente a políticas fijas](../results/figures/sem13_ablacion_curriculo/fig49_curriculo_vs_fijas.png)
 
-| Paso | Entrena en | η en R1 | η en R2 | η en R3 | η en R4 |
+Figura 13. η por nivel y η medio del currículo, de πR4, de πR1 y de la heurística.
+
+| Política | η en R1 | η en R2 | η en R3 | η en R4 | η medio R1–R4 |
 |---|---|---|---|---|---|
-| 61 440 | R1 | 0.00 | 0.52 | 0.52 | 0.52 |
-| 71 680 | R1 | 0.96 | 0.55 | 0.56 | 0.53 |
-| 81 920 | R2 | 0.96 | 0.95 | 0.93 | 0.73 |
-| 92 160 | R2 | 0.00 | 0.96 | 0.95 | 0.76 |
-| 133 120 | R3 | 0.00 | 0.96 | 0.95 | 0.76 |
-| 204 800 | R4 | 0.00 | 0.95 | 0.95 | 0.80 |
-| 301 056 | R4 | 0.00 | 0.95 | 0.90 | 0.76 |
+| Currículo | 0.000 | 0.950 | 0.898 | 0.744 | 0.648 |
+| πR4 (solo R4) | 0.960 | 0.954 | 0.954 | 0.776 | 0.911 |
 
-Resultado final con 20 episodios por casilla.
-
-| Política | η en R1 | η en R2 | η en R3 | η en R4 | η medio R1–R4 | Otra rama en R4 |
-|---|---|---|---|---|---|---|
-| Currículo | 0.000 | 0.950 | 0.898 | 0.744 | 0.648 | 20.8 % |
-| πR4 (solo R4) | 0.960 | 0.954 | 0.954 | 0.776 | 0.911 | 17.6 % |
-
-El currículo no cumple el criterio de éxito (−0.263). Casi toda la diferencia está en R1, porque en R2–R4 queda cerca de πR4 (0.864 frente a 0.895).
-
-El currículo aprendió R1 recién al final de esa etapa y lo olvidó al entrenar en R2. Desde los 92 160 pasos su η en R1 fue 0. R2 y R3 sí se conservaron durante la etapa de R4. Al final se comporta como πR2 y πR3, que tampoco funcionan en R1.
+El currículo no cumple el criterio de éxito (−0.263). Casi toda la diferencia está en R1, porque en R2–R4 queda cerca de πR4 (0.864 frente a 0.895). El currículo aprendió R1 recién al final de esa etapa y lo olvidó al entrenar en R2. R2 y R3 sí se conservaron durante la etapa de R4. Al final se comporta como πR2 y πR3, que tampoco funcionan en R1.
 
 La interpretación de este resultado está pendiente de definir con el autor.
 
-Las figuras son [fig48](../results/figures/sem13_ablacion_curriculo/fig48_curriculo_avance.png) y [fig49](../results/figures/sem13_ablacion_curriculo/fig49_curriculo_vs_fijas.png), y el código está en [sem13_ablacion_matriz_curriculo.ipynb](../notebooks/sem13_ablacion_matriz_curriculo.ipynb), sección 8.
-
-
 ---
 
-## 12. Conclusiones 
+## 7. Conclusiones
 
-1. La recompensa adaptada de Medany resuelve R1 frente a la referencia (20 de 20 episodios frente a 8 de 20) y es la base de los experimentos siguientes.
-2. Se adopta β = 12, porque corrige la pérdida de partículas hacia la otra rama en R4 y restablece la generalización de πR4 hacia R1, R2 y R3.
+1. La recompensa de Medany adaptada resuelve los atorados de R1 frente al modelo base (20 de 20 episodios frente a 8 de 20).
+2. Ese cambio hizo caer el aprendizaje de R4 porque el desvío a la otra rama no se castigaba lo suficiente. Con β = 12 la política de R4 recupera la generalización y supera al modelo base. Se adopta β = 12.
 3. Sobre el costo de fuerza $w_u$, la conclusión está pendiente de redactar con el autor.
-4. La inestabilidad del aprendizaje en R1 no depende solo de la recompensa. La política alcanza la conducta correcta y la pierde en actualizaciones posteriores. Su causa no está identificada, y el cambio de `n_steps` no la explicó (sección 8).
-5. Con la versión B, πR4 es la política que mejor generaliza (η medio de 0.911), como ocurría con la referencia.
+4. La inestabilidad del aprendizaje en R1 no depende solo de la recompensa. La política alcanza la conducta correcta y la pierde en actualizaciones posteriores, y el cambio de `n_steps` no la explicó.
+5. En la matriz final, πR1 mejora de 0.156 a 0.836 en η medio y πR4 sigue siendo la que mejor generaliza (0.911).
 6. Con este diseño y una sola semilla, el currículo no cumple el criterio de éxito (0.648 frente a 0.911), principalmente porque pierde el desempeño en R1. La interpretación queda pendiente de definir con el autor.
 
 ---
 
-## 13. Ideas de mejora para el siguiente sprint
+## 8. Ideas de mejora para el siguiente sprint
 
 | Idea | Familia | Costo estimado |
 |---|---|---|
@@ -276,12 +228,13 @@ Las figuras son [fig48](../results/figures/sem13_ablacion_curriculo/fig48_curric
 
 ---
 
-## 14. Evidencia y código
+## 9. Evidencia y código
 
 | Notebook | Contenido |
 |---|---|
-| [sem13_recompensa_medany.ipynb](../notebooks/sem13_recompensa_medany.ipynb) | Recompensa adaptada en R1, modelos intermedios, ablación de $w_u$ en R1, prueba con ruido y `n_steps` |
-| [sem13_v2_niveles.ipynb](../notebooks/sem13_v2_niveles.ipynb) | Recompensa en R1 a R4, matriz con β = 2, diagnóstico de R4 y β = 12 |
-| [sem13_ablacion_matriz_curriculo.ipynb](../notebooks/sem13_ablacion_matriz_curriculo.ipynb) | Ablación entre A y B, matriz con B y currículo |
+| [sem12_calibracion_vaso.ipynb](../notebooks/sem12_calibracion_vaso.ipynb) | Modelo base (sem12) |
+| [sem13_recompensa_medany.ipynb](../notebooks/sem13_recompensa_medany.ipynb) | Cambio 1 en R1, modelos intermedios, ablación de $w_u$ en R1, prueba con ruido y `n_steps` |
+| [sem13_v2_niveles.ipynb](../notebooks/sem13_v2_niveles.ipynb) | Cambio 1 en R1 a R4, diagnóstico de R4 y cambio 2 (β = 12) |
+| [sem13_ablacion_matriz_curriculo.ipynb](../notebooks/sem13_ablacion_matriz_curriculo.ipynb) | Cambio 3 (versiones A y B), matriz final y currículo |
 
-Los datos están en `experiments/sem13_recompensa_medany/`, `experiments/sem13_v2_niveles/` y `experiments/sem13_ablacion_curriculo/`. Cada política guarda `model.zip`, `obs_rms.npz`, sus curvas y un `meta.json` con la semilla, los pasos y los parámetros de la recompensa.
+Los datos están en `experiments/sem12_ppo_piloto/`, `experiments/sem13_recompensa_medany/`, `experiments/sem13_v2_niveles/` y `experiments/sem13_ablacion_curriculo/`. Cada política guarda `model.zip`, `obs_rms.npz`, sus curvas y un `meta.json` con la semilla, los pasos y los parámetros de la recompensa.
