@@ -1,0 +1,8 @@
+{
+  "nivel": "R1",
+  "semilla_ppo": 1000,
+  "pasos": 300000,
+  "n_steps": 2048,
+  "minutos": 37.96710673967997,
+  "recompensa": "v2"
+}

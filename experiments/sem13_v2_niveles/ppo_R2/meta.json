@@ -1,0 +1,19 @@
+{
+  "nivel": "R2",
+  "semilla_ppo": 1000,
+  "pasos": 300000,
+  "minutos": 20.918642449378968,
+  "recompensa": "medany_enjambre_v2",
+  "parametros": {
+    "alfa": 10.0,
+    "beta": 2.0,
+    "eps": 0.1,
+    "lam": 10.0,
+    "c": 0.0013166556945358788,
+    "mu": 0.5,
+    "kappa": 0.5,
+    "franja_pared": 0.05,
+    "franja_centro": 0.25,
+    "w_u": 5.266622778143515e-05
+  }
+}
