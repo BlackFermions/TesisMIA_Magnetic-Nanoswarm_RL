@@ -1,0 +1,5 @@
+,η (llegó),entrada (t < 1),canal,bifurcación (±1),"rama objetivo, sin llegar",otra rama
+"referencia (1000, 200k)",0.9593749999999999,0.0,0.0,0.0,0.040625,0.0
+"otra rama (1001, 110k)",0.0,0.0,0.0,0.0,0.0,0.043125
+"hacia atrás (1001, 290k)",0.0,1.0,0.0,0.0,0.0,0.0
+"nunca aprendió (1002, 300k)",0.0,0.72,0.28,0.0,0.0,0.0

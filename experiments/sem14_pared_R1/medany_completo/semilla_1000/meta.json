@@ -1,0 +1,45 @@
+{
+  "nivel": "R1",
+  "forma": "lineal",
+  "pared": "b, Medany",
+  "mu_pared": 147.72727272727275,
+  "version": "medany_completo",
+  "repite": 4,
+  "p_inicio_azar": 0.7,
+  "radio": {
+    "inicial": 12.0,
+    "medio": 8.399999999999999,
+    "min": 3.0,
+    "max": 14.399999999999999,
+    "baja": 0.0005,
+    "ruido": 0.34199999999999997,
+    "reinicio": 30,
+    "choques_por_perdida": 20.0
+  },
+  "semilla_ppo": 1000,
+  "pasos_ppo": 300000,
+  "minutos": 77.44252430995306,
+  "parametros": {
+    "alfa": 10.0,
+    "beta": 12.0,
+    "eps": 0.1,
+    "lam": 10.0,
+    "c": 0.0013166556945358788,
+    "mu": 0.5,
+    "kappa": 0.5,
+    "franja_pared": 0.05,
+    "franja_centro": 0.25,
+    "w_u": 0.0
+  },
+  "ppo": {
+    "learning_rate": 0.0003,
+    "n_steps": 512,
+    "batch_size": 256,
+    "n_epochs": 10,
+    "gamma": 0.995,
+    "gae_lambda": 0.95,
+    "ent_coef": 0.0,
+    "verbose": 0,
+    "device": "cpu"
+  }
+}
