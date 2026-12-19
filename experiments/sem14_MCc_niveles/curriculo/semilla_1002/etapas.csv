@@ -1,0 +1,5 @@
+nivel,paso inicio,paso fin,pasos en el nivel,motivo del cambio
+R1,0,71680,71680,η ≥ 0.9 en 3 evaluaciones seguidas
+R2,71680,102400,30720,η ≥ 0.9 en 3 evaluaciones seguidas
+R3,102400,133120,30720,η ≥ 0.9 en 3 evaluaciones seguidas
+R4,133120,301056,167936,presupuesto agotado
