@@ -108,6 +108,19 @@ Figura 10. η medio en R1 a R4 de πR4, del currículo y del currículo con repa
 
 Con repaso, 9 de 10 semillas mantuvieron R1 en 0.95 o más y el η en R1 subió de 0.64 a 0.87. La semilla 1009 volvió a perder R1 al entrar en R2. En R4 el η bajó de 0.81 a 0.78, con diferencia de −0.03 e intervalo de [−0.05, −0.02]. El η medio en los cuatro niveles fue 0.89. Frente al currículo simple la diferencia fue +0.05 con intervalo de [−0.03, +0.13]. Frente a πR4 fue −0.03 con intervalo de [−0.08, −0.01], y la probabilidad de que una semilla del currículo con repaso supere a una de πR4 fue 0.12.
 
+### 5.3 Resumen de las políticas con 300 000 pasos
+
+Tabla 1. η medio de 10 semillas por nivel de evaluación, con 30 episodios nuevos por nivel. Calculada de `experiments/sem14_MCc_niveles/episodios_matriz.csv` y `experiments/sem14_curriculo_repaso/episodios_matriz_3_politicas.csv`.
+
+| Política | η en R1 | η en R2 | η en R3 | η en R4 | η medio R1 a R4 | Semillas con η ≥ 0.9 en R1 |
+|---|---|---|---|---|---|---|
+| πR1 | 0.97 | 0.80 | 0.71 | 0.67 | 0.79 | 10 de 10 |
+| πR2 | 0.96 | 0.96 | 0.93 | 0.73 | 0.89 | 10 de 10 |
+| πR3 | 0.15 | 0.95 | 0.95 | 0.76 | 0.70 | 0 de 10 |
+| πR4 | 0.96 | 0.95 | 0.95 | 0.82 | 0.92 | 10 de 10 |
+| π currículo | 0.64 | 0.95 | 0.95 | 0.81 | 0.84 | 6 de 10 |
+| π currículo con repaso | 0.87 | 0.95 | 0.95 | 0.78 | 0.89 | 9 de 10 |
+
 ---
 
 ## 6. Piloto del entrenamiento intercalado
@@ -121,6 +134,15 @@ Figura 11. η en R1 y η medio en R1 a R4 durante los primeros 100 000 pasos. No
 A los 102 400 pasos el η medio en R1 a R4 de las semillas 1000, 1001 y 1002 fue 0.91, 0.67 y 0.86 para el intercalado, con media de 0.82. Con las mismas semillas y el mismo número de pasos, πR4 obtuvo 0.84, el currículo 0.91 y el currículo con repaso 0.83. En R2, R3 y R4 las cuatro versiones quedaron entre 0.95 y 0.96 en R2 y R3 y entre 0.76 y 0.83 en R4. Las diferencias en la media se deben a R1, donde cada valor bajo corresponde a una semilla con η de 0 en ese nivel.
 
 En el intercalado, R1 recibe un cuarto del entrenamiento, unos 30 000 pasos en el piloto. Al final del primer ciclo ninguna semilla había aprendido R1. La semilla 1000 alcanzó 0.97 al final del segundo ciclo y lo mantuvo en 0.96 después de entrenar en R2, la semilla 1002 llegó a 0.76 al final y la semilla 1001 se mantuvo en 0. Con 3 semillas y un tercio del presupuesto, el piloto no distingue al intercalado de las otras versiones.
+
+Tabla 2. η medio de las semillas 1000 a 1002 a unos 100 000 pasos de PPO, con 8 episodios por nivel. Calculada de `experiments/sem14_intercalado_piloto/comparacion_100k.csv`.
+
+| Política | η en R1 | η en R2 | η en R3 | η en R4 | η medio R1 a R4 |
+|---|---|---|---|---|---|
+| πR4 | 0.64 | 0.95 | 0.95 | 0.82 | 0.84 |
+| π currículo | 0.97 | 0.95 | 0.95 | 0.77 | 0.91 |
+| π currículo con repaso | 0.64 | 0.95 | 0.95 | 0.77 | 0.83 |
+| π intercalado (piloto) | 0.58 | 0.96 | 0.95 | 0.78 | 0.82 |
 
 ---
 
