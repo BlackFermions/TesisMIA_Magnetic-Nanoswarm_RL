@@ -4,9 +4,11 @@ Revisión del repositorio público del paper, hecha el 15 de diciembre de 2026 p
 
 - Paper. Medany, M. et al. (2025). Nature Machine Intelligence 7, 1076–1090. https://doi.org/10.1038/s42256-025-01054-2
 - Código. https://github.com/M-Medany/Model-Based-Reinforcement-Learning-for-Ultrasound-Driven-Autonomous-Microrobots (commit 6bd9521, del 2 de agosto de 2026). El paper lo cita en la sección Code availability.
-- Copia local, solo código y configuraciones, sin los datos. `C:\Users\Numpy\Documents\tesis\Medany`
+- Copia local, solo código y configuraciones, sin los datos. Carpeta `Medany`, al mismo nivel que el repositorio de la tesis.
+- Datos de las figuras y máscaras de los canales. Zenodo, https://doi.org/10.5281/zenodo.15054076, copiados en la carpeta `Medany_datos`, al mismo nivel que el repositorio de la tesis.
+- Configuración de cada corrida publicada. Figshare, registro 28940828.
 
-El repositorio tiene varias configuraciones. Se tomó `scripts/config_sim_6_envs.yaml`, que es la que cargan `scripts/train_dreamer_game.py` (línea 12) y `scripts/train_ppo_game.py` (línea 20). No se puede asegurar que cada figura del paper use exactamente esta configuración.
+El repositorio tiene varias configuraciones. Las secciones 1 a 3 se basan en `scripts/config_sim_6_envs.yaml`, que es la que cargan `scripts/train_dreamer_game.py` (línea 12) y `scripts/train_ppo_game.py` (línea 20). Las corridas publicadas de la Figura 3 usan otra configuración, descrita en la sección 5.
 
 ## 1. La recompensa en el código
 
@@ -17,7 +19,7 @@ El repositorio tiene varias configuraciones. Se tomó `scripts/config_sim_6_envs
 | reward_step (el γ del paper) | 0.001 | `scripts/config_sim_6_envs.yaml:25` |
 | const (el −λ del paper) | −0.01 | `scripts/config_sim_6_envs.yaml:26` |
 | Recompensa por llegar (α) | 10 | `scripts/config_sim_6_envs.yaml:23` |
-| Castigo por choque (β) | −2, y el episodio termina | `config_sim_6_envs.yaml:24`, `environments/game_env_dreamer_cont.py:93-96` |
+| Castigo por choque (β) | −2, y el episodio termina. Solo en esta configuración, ver sección 5 | `config_sim_6_envs.yaml:24`, `environments/game_env_dreamer_cont.py:93-96` |
 | Otras formas disponibles | linear, quadratic, log, inverse_squared | `environments/microrobot_env.py:33-44` |
 
 La distancia se divide por el tamaño del mundo simulado (512 píxeles), así que también está normalizada (`game_env_dreamer_cont.py:61-64`). Con ε = 0.1 y d normalizada, la fórmula es la misma que la nuestra.
@@ -60,9 +62,31 @@ En el paper, el simulador "focuses primarily on local path-planning and obstacle
 
 En el código, `environments/env_camera_sweeping_rrt.py` (líneas 41-43) toma la meta del siguiente punto de la ruta planeada (`out["next_waypoint"]`). El planificador también elige el piezo que se activa (línea 54).
 
-La ruta global de A a B la resuelve un planificador clásico (RRT*), y el agente de RL solo aprende a llegar al siguiente punto intermedio, que siempre está cerca.
+En el experimento con acciones continuas la ruta de A a B la resuelve RRT* y el agente de RL solo aprende la frecuencia y la amplitud, "we were able to focus exclusively on learning the nuances of continuous actions for frequency and amplitude" (pág. 1082). En la simulación de las Figuras 3 y 5 no hay planificador. La meta se coloca cerca del robot y el agente de RL aprende la dirección del movimiento y a evitar las paredes dentro de ese tramo.
 
-## 5. Preguntas abiertas
+## 5. Corridas publicadas y reproducción (20 y 21 de diciembre de 2026)
+
+Las corridas de Dreamer de las Figuras 3e y 3f, y las de los canales de cuatro salidas y circuito, usan el entorno `MicrorobotEnvGameByTheWall` según su `env_config.yaml` en Figshare. Con este entorno el choque con la pared no termina el episodio. El robot se desliza junto a la pared o, si empuja contra ella, recibe −0.1 y su radio se reduce. El episodio termina con −2 solo cuando el radio llega al mínimo.
+
+| Elemento | Valor en las corridas publicadas |
+|---|---|
+| Avance por paso | 2 a 5 píxeles |
+| Repetición de acción | 4 pasos por decisión |
+| Ubicación de la meta | A como mucho 0.25 del robot en cada eje |
+| Tolerancia de llegada | 16 píxeles más el radio del robot |
+| Inicio al azar | 70 % de los reinicios |
+| Recompensa inversa | 0.001/(d+0.1) − 0.01, y +10 al llegar |
+| Recompensa lineal | −0.1·d, sin castigo de pared |
+
+El PPO de la Figura 3 se entrenó con RLlib, con 14 entornos en paralelo, tasa de aprendizaje 1×10⁻⁴, coeficiente de entropía 0.01, lotes de 4000 pasos y entre 25 y 28 millones de pasos. Recibía la imagen del canal. `scripts/train_ppo_game.py` usa Stable-Baselines3 con `MultiInputPolicy`, pero no es el que produjo la figura.
+
+Otros detalles del código. En `environments/costum_wrappers/MaxandSkip.py` (líneas 57 a 60), `out_obs.update(obs)` reemplaza la imagen con máximo de los cuadros por la del último cuadro, de modo que el max pooling que el paper menciona no tiene efecto en el código publicado. En `microrobot_env.py` (línea 164), cuando la posición de partida llega en píxeles, se multiplica otra vez por el tamaño de la imagen y la distancia mínima a la nueva meta deja de aplicarse.
+
+La leyenda de la Figura 3d indica los 50 episodios finales. Con las últimas 50 filas de sus archivos el PPO obtiene 0.511 en el laberinto, mientras que la caja publicada tiene media cercana a 0.30. Las cajas publicadas se parecen más a la distribución de todo el entrenamiento, donde el laberinto promedia 0.32.
+
+Con la reconstrucción de su simulador en `notebooks/sem14_medany_reproduccion.ipynb`, PPO con posiciones, 3 semillas y 600 000 decisiones obtuvo tasas de llegada de 0.996 en el racetrack, 0.946 en el canal vascular y 0.516 en el laberinto, frente a 0.997, 0.936 y 0.511 del PPO publicado (últimas 50 filas). En el canal de cuadrados obtuvo 0.910 frente a 0.988. Con imagen y una semilla llegó a 0.989 en ese canal. Las máscaras de los canales de cuatro salidas y circuito no están publicadas, y no se sabe si `maze_4` es el laberinto del paper. Comparación en `docs/Paper/figuras_medany/comparacion_fig3d.png`, carpeta fuera del control de versiones.
+
+## 6. Preguntas abiertas
 
 - Si nuestra tarea se plantea por tramos (por ejemplo, con una meta intermedia en la bifurcación), ¿la forma del término de distancia deja de influir?
 - ¿El experimento de forma lineal contra inversa (`notebooks/sem14_forma_R1.ipynb`) muestra diferencias con el tramo completo de d = 1 a d = 0?
